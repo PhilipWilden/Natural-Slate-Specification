@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Sate Specification</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: #cbd5e1;
+            --bg-light: #f8fafc;
+            --text-dark: #0f172a;
+            --error-bg: #fef2f2;
+            --error-text: #991b1b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            background-color: #f1f5f9;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header {
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 800px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 16px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background-color: #fff;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .results-panel {
+            background-color: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .metric-group {
+            margin-bottom: 16px;
+        }
+
+        .metric-group-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.9rem;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #475569;
+        }
+
+        .metric-value {
+            font-weight: 700;
+            color: var(--text-dark);
+            text-align: right;
+        }
+
+        .error-message {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            padding: 14px;
+            border-radius: 6px;
+            border: 1px solid #fca5a5;
+            font-size: 0.9rem;
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .nbs-box {
+            margin-top: 24px;
+            background-color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .nbs-box pre {
+            white-space: pre-wrap;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.82rem;
+            background-color: #f1f5f9;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            margin: 8px 0 0 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        /* Dedicated A4 Print & PDF Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                color: #000000 !important;
+                font-size: 11pt;
+            }
+
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            header {
+                border-bottom: 2pt solid #0f172a !important;
+                margin-bottom: 15px !important;
+                padding-bottom: 8px !important;
+            }
+
+            .actions-bar, .nbs-box button {
+                display: none !important;
+            }
+
+            .grid-layout {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 20px !important;
+                page-break-inside: avoid;
+            }
+
+            input, select {
+                border: none !important;
+                padding: 2px 0 !important;
+                font-weight: 600;
+                background: transparent !important;
+                appearance: none;
+                -webkit-appearance: none;
+            }
+
+            .section-title {
+                border-bottom: 1pt solid #000 !important;
+                margin-top: 10px !important;
+                margin-bottom: 8px !important;
+                font-size: 10pt !important;
+            }
+
+            .results-panel {
+                background: #ffffff !important;
+                border: 1pt solid #cbd5e1 !important;
+                padding: 12px !important;
+            }
+
+            .metric-row {
+                padding: 4px 0 !important;
+                font-size: 9.5pt !important;
+            }
+
+            .nbs-box {
+                margin-top: 15px !important;
+                border: 1pt solid #cbd5e1 !important;
+                padding: 12px !important;
+                page-break-inside: avoid;
+            }
+
+            .nbs-box pre {
+                max-height: none !important;
+                background: #ffffff !important;
+                border: none !important;
+                padding: 0 !important;
+                font-size: 9pt !important;
+                line-height: 1.4 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>Natural Sate Specification</h1>
+            <div class="subtitle">BS 5534 Technical Specification & Rates Guide (Imperial & Metric)</div>
+        </div>
+        <div class="actions-bar">
+            <button class="btn btn-secondary" onclick="window.print()">Print / Export PDF</button>
+        </div>
+    </header>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <div class="grid-layout">
+        <!-- INPUT PARAMETERS -->
+        <div>
+            <div class="section-title">1. Project & Client Details</div>
+            
+            <div class="form-group">
+                <label for="clientName">Client Name</label>
+                <input type="text" id="clientName" placeholder="e.g. Acme Developments Ltd" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label for="clientContact">Client Contact Details</label>
+                <input type="text" id="clientContact" placeholder="Phone or Email" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label for="projectName">Project Name</label>
+                <input type="text" id="projectName" placeholder="e.g. Elm Tree Housing Phase 2" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label for="siteAddress">Site Address</label>
+                <input type="text" id="siteAddress" placeholder="Street Address / Location" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label for="sitePostcode">Postcode</label>
+                <input type="text" id="sitePostcode" placeholder="e.g. CF10 1EP" oninput="calculate()">
+            </div>
+
+            <div class="section-title">2. Site & Specification Data</div>
+
+            <div class="form-group">
+                <label for="slateProductName">Slate Product Name</label>
+                <input type="text" id="slateProductName" placeholder="e.g. Glendyne / CUPA R12 / Barcamp Graphite" oninput="calculate()">
+            </div>
+            
+            <div class="form-group">
+                <label for="exposure">Driving Rain Exposure Rating</label>
+                <select id="exposure" onchange="calculate()">
+                    <option value="moderate">Moderate / Sheltered (≤ 56.5 l/m² per spell)</option>
+                    <option value="severe" selected>Severe (> 56.5 l/m² per spell)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="pitch">Roof Pitch (°)</label>
+                <select id="pitch" onchange="calculate()"></select>
+            </div>
+
+            <div class="form-group">
+                <label for="slateSize">Natural Slate Size (Metric & Imperial)</label>
+                <select id="slateSize" onchange="calculate()">
+                    <optgroup label="Metric Natural Slate Sizes (mm)">
+                        <option value="600x350" data-system="Metric" data-label="600 x 350 mm">600 x 350 mm</option>
+                        <option value="600x300" data-system="Metric" data-label="600 x 300 mm">600 x 300 mm</option>
+                        <option value="550x300" data-system="Metric" data-label="550 x 300 mm">550 x 300 mm</option>
+                        <option value="500x350" data-system="Metric" data-label="500 x 350 mm">500 x 350 mm</option>
+                        <option value="500x300" data-system="Metric" data-label="500 x 300 mm">500 x 300 mm</option>
+                        <option value="500x250" data-system="Metric" data-label="500 x 250 mm" selected>500 x 250 mm</option>
+                        <option value="455x250" data-system="Metric" data-label="455 x 250 mm">455 x 250 mm</option>
+                        <option value="450x300" data-system="Metric" data-label="450 x 300 mm">450 x 300 mm</option>
+                        <option value="450x250" data-system="Metric" data-label="450 x 250 mm">450 x 250 mm</option>
+                        <option value="450x225" data-system="Metric" data-label="450 x 225 mm">450 x 225 mm</option>
+                        <option value="400x300" data-system="Metric" data-label="400 x 300 mm">400 x 300 mm</option>
+                        <option value="400x250" data-system="Metric" data-label="400 x 250 mm">400 x 250 mm</option>
+                        <option value="400x200" data-system="Metric" data-label="400 x 200 mm">400 x 200 mm</option>
+                        <option value="350x300" data-system="Metric" data-label="350 x 300 mm">350 x 300 mm</option>
+                        <option value="350x250" data-system="Metric" data-label="350 x 250 mm">350 x 250 mm</option>
+                        <option value="350x200" data-system="Metric" data-label="350 x 200 mm">350 x 200 mm</option>
+                        <option value="300x250" data-system="Metric" data-label="300 x 250 mm">300 x 250 mm</option>
+                        <option value="300x200" data-system="Metric" data-label="300 x 200 mm">300 x 200 mm</option>
+                        <option value="270x180" data-system="Metric" data-label="270 x 180 mm">270 x 180 mm</option>
+                        <option value="250x150" data-system="Metric" data-label="250 x 150 mm">250 x 150 mm</option>
+                    </optgroup>
+
+                    <optgroup label="Imperial Natural Slate Sizes (Inches / mm eq.)">
+                        <option value="610x356" data-system="Imperial" data-label='24" x 14" (610 x 356 mm)'>24" x 14" (610 x 356 mm)</option>
+                        <option value="610x305" data-system="Imperial" data-label='24" x 12" (610 x 305 mm)'>24" x 12" (610 x 305 mm)</option>
+                        <option value="559x305" data-system="Imperial" data-label='22" x 12" (559 x 305 mm)'>22" x 12" (559 x 305 mm)</option>
+                        <option value="559x279" data-system="Imperial" data-label='22" x 11" (559 x 279 mm)'>22" x 11" (559 x 279 mm)</option>
+                        <option value="508x305" data-system="Imperial" data-label='20" x 12" (508 x 305 mm)'>20" x 12" (508 x 305 mm)</option>
+                        <option value="508x254" data-system="Imperial" data-label='20" x 10" (508 x 254 mm)'>20" x 10" (508 x 254 mm)</option>
+                        <option value="457x305" data-system="Imperial" data-label='18" x 12" (457 x 305 mm)'>18" x 12" (457 x 305 mm)</option>
+                        <option value="457x254" data-system="Imperial" data-label='18" x 10" (457 x 254 mm)'>18" x 10" (457 x 254 mm)</option>
+                        <option value="457x229" data-system="Imperial" data-label='18" x 9" (457 x 229 mm)'>18" x 9" (457 x 229 mm)</option>
+                        <option value="406x305" data-system="Imperial" data-label='16" x 12" (406 x 305 mm)'>16" x 12" (406 x 305 mm)</option>
+                        <option value="406x254" data-system="Imperial" data-label='16" x 10" (406 x 254 mm)'>16" x 10" (406 x 254 mm)</option>
+                        <option value="406x203" data-system="Imperial" data-label='16" x 8" (406 x 203 mm)'>16" x 8" (406 x 203 mm)</option>
+                        <option value="356x305" data-system="Imperial" data-label='14" x 12" (356 x 305 mm)'>14" x 12" (356 x 305 mm)</option>
+                        <option value="356x254" data-system="Imperial" data-label='14" x 10" (356 x 254 mm)'>14" x 10" (356 x 254 mm)</option>
+                        <option value="356x203" data-system="Imperial" data-label='14" x 8" (356 x 203 mm)'>14" x 8" (356 x 203 mm)</option>
+                        <option value="356x178" data-system="Imperial" data-label='14" x 7" (356 x 178 mm)'>14" x 7" (356 x 178 mm)</option>
+                        <option value="330x254" data-system="Imperial" data-label='13" x 10" (330 x 254 mm)'>13" x 10" (330 x 254 mm)</option>
+                        <option value="330x203" data-system="Imperial" data-label='13" x 8" (330 x 203 mm)'>13" x 8" (330 x 203 mm)</option>
+                        <option value="305x254" data-system="Imperial" data-label='12" x 10" (305 x 254 mm)'>12" x 10" (305 x 254 mm)</option>
+                        <option value="305x203" data-system="Imperial" data-label='12" x 8" (305 x 203 mm)'>12" x 8" (305 x 203 mm)</option>
+                        <option value="305x152" data-system="Imperial" data-label='12" x 6" (305 x 152 mm)'>12" x 6" (305 x 152 mm)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="section-title">3. Structural Controls</div>
+
+            <div class="form-group">
+                <label for="rafterSpan">Rafter Support Centers (mm)</label>
+                <select id="rafterSpan" onchange="calculate()">
+                    <option value="400">Up to 400 mm centers</option>
+                    <option value="600" selected>Up to 600 mm centers</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- OUTPUT CALCULATIONS -->
+        <div>
+            <div id="resultsPanel" class="results-panel">
+                <div class="section-title" style="margin-top:0;">4. BS 5534 Technical Results</div>
+
+                <div class="metric-group">
+                    <div class="metric-group-title">Gauges & Laps</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Min. Recommended Headlap:</span>
+                        <span class="metric-value" id="resHeadlap">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Batten Gauge (Margin):</span>
+                        <span class="metric-value" id="resGauge">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Holing Gauge (Head + Gauge + 10mm):</span>
+                        <span class="metric-value" id="resHolingGauge" style="color: var(--accent);">-</span>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-group-title">Timber & Fixings</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Min. Batten Size:</span>
+                        <span class="metric-value" id="resBattenSize">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Fixing Nails (Aluminium / Copper):</span>
+                        <span class="metric-value" id="resNailSpec">-</span>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-group-title">Coverage Rates</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Slate Coverage Rate:</span>
+                        <span class="metric-value" id="resSlatesPerM2" style="color: var(--accent);">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Batten Coverage Rate:</span>
+                        <span class="metric-value" id="resBattenPerM2">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SPECIFICATION / DRAFT OUTPUT -->
+    <div class="nbs-box" id="nbsContainer">
+        <button class="btn" style="float: right;" onclick="copySpecText()">Copy Clause Text</button>
+        <div class="section-title" style="margin-top:0;">NBS H62 Natural Slate Specification Draft</div>
+        <pre id="nbsOutput">Generating clause summary...</pre>
+        <div style="clear: both;"></div>
+    </div>
+</div>
+
+<script>
+// Populate Roof Pitch options from 20.0° to 90.0° in 0.5° increments
+function populatePitchOptions() {
+    const pitchSelect = document.getElementById("pitch");
+    pitchSelect.innerHTML = "";
+    for (let deg = 20.0; deg <= 90.0001; deg += 0.5) {
+        const rounded = Math.round(deg * 10) / 10;
+        const val = rounded.toFixed(1);
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val + "°";
+        if (val === "30.0") {
+            opt.selected = true;
+        }
+        pitchSelect.appendChild(opt);
+    }
+}
+
+// BS 5534 Minimum Recommended Headlap & Minimum Pitch Evaluation for Natural Slates
+function getBS5534Headlap(pitch, length, width, exposure) {
+    let minPitch = 30.0;
+    if (length >= 500 && width >= 300) {
+        minPitch = 20.0;
+    } else if (length >= 500) {
+        minPitch = exposure === "severe" ? 25.0 : 20.0;
+    } else if (length >= 450 && width >= 250) {
+        minPitch = 25.0;
+    } else if (length >= 450) {
+        minPitch = exposure === "severe" ? 30.0 : 25.0;
+    } else {
+        minPitch = 30.0;
+    }
+
+    if (pitch < minPitch) {
+        return { headlap: null, minPitch };
+    }
+
+    // BS 5534 Standard Minimum Headlap Lookup (mm) across 20.0°–90.0°
+    let headlap = 100;
+    if (exposure === "moderate") {
+        if (pitch >= 75.0) headlap = length < 450 ? 55 : 50;
+        else if (pitch >= 45.0) headlap = length < 450 ? 65 : 55;
+        else if (pitch >= 40.0) headlap = 60;
+        else if (pitch >= 35.0) headlap = 70;
+        else if (pitch >= 30.0) headlap = length < 450 ? 85 : 80;
+        else if (pitch >= 27.5) headlap = 85;
+        else if (pitch >= 25.0) headlap = 95;
+        else if (pitch >= 22.5) headlap = 105;
+        else headlap = 115;
+    } else {
+        if (pitch >= 75.0) headlap = 65;
+        else if (pitch >= 45.0) headlap = 70;
+        else if (pitch >= 40.0) headlap = 80;
+        else if (pitch >= 35.0) headlap = 85;
+        else if (pitch >= 30.0) headlap = 100;
+        else if (pitch >= 27.5) headlap = 110;
+        else if (pitch >= 25.0) headlap = 120;
+        else if (pitch >= 22.5) headlap = 130;
+        else headlap = 150;
+    }
+
+    return { headlap, minPitch };
+}
+
+function calculate() {
+    const clientName = document.getElementById("clientName").value.trim() || "[Not Specified]";
+    const clientContact = document.getElementById("clientContact").value.trim() || "[Not Specified]";
+    const projectName = document.getElementById("projectName").value.trim() || "[Not Specified]";
+    const siteAddress = document.getElementById("siteAddress").value.trim() || "[Not Specified]";
+    const sitePostcode = document.getElementById("sitePostcode").value.trim() || "[Not Specified]";
+
+    const slateProductName = document.getElementById("slateProductName").value.trim() || "Natural Roofing Slate";
+    const exposure = document.getElementById("exposure").value;
+    const pitchKey = document.getElementById("pitch").value;
+    const pitch = parseFloat(pitchKey);
+    const sizeSelect = document.getElementById("slateSize");
+    const sizeKey = sizeSelect.value;
+    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+    const slateSystem = selectedOption.dataset.system || "Metric";
+    const slateLabel = selectedOption.dataset.label || sizeKey.replace("x", " x ") + " mm";
+    const rafterSpan = document.getElementById("rafterSpan").value;
+
+    const errorEl = document.getElementById("errorMessage");
+    const resultsEl = document.getElementById("resultsPanel");
+    const nbsEl = document.getElementById("nbsContainer");
+
+    const [length, width] = sizeKey.split('x').map(Number);
+    const { headlap, minPitch } = getBS5534Headlap(pitch, length, width, exposure);
+
+    if (headlap === null) {
+        errorEl.style.display = "block";
+        errorEl.innerHTML = `<strong>BS 5534 Non-Compliance Warning:</strong> ${slateProductName} (${slateLabel}) at pitch <strong>${pitchKey}°</strong> is below the minimum permitted pitch of <strong>${minPitch.toFixed(1)}°</strong> under BS 5534 for ${exposure === 'severe' ? 'Severe (> 56.5 l/m²)' : 'Moderate / Sheltered'} driving rain exposure conditions.`;
+        resultsEl.style.opacity = "0.3";
+        nbsEl.style.display = "none";
+        return;
+    }
+
+    errorEl.style.display = "none";
+    resultsEl.style.opacity = "1";
+    nbsEl.style.display = "block";
+
+    // Dynamic BS 5534 Gauge Formulas
+    const gauge = (length - headlap) / 2; 
+    const holingGauge = gauge + headlap + 10; 
+    
+    const battenPerM2 = 1000 / gauge; 
+    const slatesPerM2 = 1000000 / (gauge * width); 
+
+    const battenSize = rafterSpan === "400" ? "38 x 25 mm (or 50 x 25 mm)" : "50 x 25 mm";
+    const nailLength = length >= 500 ? "35 mm – 38 mm" : "30 mm – 35 mm";
+    const nailSpec = `3.00mm–3.35mm dia x ${nailLength} (Copper / Aluminium)`;
+
+    // Output UI
+    document.getElementById("resHeadlap").textContent = headlap + " mm";
+    document.getElementById("resGauge").textContent = gauge.toFixed(1) + " mm";
+    document.getElementById("resHolingGauge").textContent = holingGauge.toFixed(1) + " mm";
+    document.getElementById("resBattenSize").textContent = battenSize;
+    document.getElementById("resNailSpec").textContent = nailSpec;
+    document.getElementById("resSlatesPerM2").textContent = slatesPerM2.toFixed(2) + " slates/m²";
+    document.getElementById("resBattenPerM2").textContent = battenPerM2.toFixed(2) + " m/m²";
+
+    // NBS Specification Draft with Project/Client Details & Product Name
+    const specDraft = `NBS H62 NATURAL SLATE ROOFING SPECIFICATION
+--------------------------------------------------------------
+PROJECT & SITE DETAILS:
+- Client Name: ${clientName}
+- Client Contact: ${clientContact}
+- Project Name: ${projectName}
+- Site Address: ${siteAddress}, ${sitePostcode}
+
+110 SLATING COVERING:
+- Product Name: ${slateProductName} (${slateSystem} Format).
+- Quality/Grade: Conforming to BS EN 12326-1 Grade W1-S1-T1.
+- Nominal Size: ${slateLabel}.
+- Minimum Headlap: ${headlap} mm (BS 5534 Compliant).
+- Batten Gauge: ${gauge.toFixed(1)} mm.
+- Factory/Site Holing Gauge: ${holingGauge.toFixed(1)} mm (measured from tail).
+- Slate Coverage Rate: ${slatesPerM2.toFixed(2)} slates/m².
+- Exposure Rating: ${exposure === 'severe' ? 'Severe (> 56.5 l/m² per spell)' : 'Moderate / Sheltered (≤ 56.5 l/m² per spell)'}.
+- Design Roof Pitch: ${pitchKey}° (Min. permitted: ${minPitch.toFixed(1)}°).
+
+210 TIMBER BATTENS:
+- Minimum Dimensions: ${battenSize} (Graded to BS 5534).
+- Rafter Support Centers: Up to ${rafterSpan} mm.
+- Batten Requirement Rate: ${battenPerM2.toFixed(2)} linear m/m².
+
+310 FIXINGS:
+- Nails: Copper or Aluminium clout nails conforming to BS 5534.
+- Nail Diameter: 3.00 mm to 3.35 mm.
+- Nail Length: ${nailLength} (minimum 15 mm penetration into timber batten).
+- Fixing Method: Center-holed, twice nailed per slate.`;
+
+    document.getElementById("nbsOutput").textContent = specDraft;
+}
+
+function copySpecText() {
+    const text = document.getElementById("nbsOutput").textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Natural slate specification draft copied to clipboard!");
+    });
+}
+
+window.onload = function() {
+    populatePitchOptions();
+    calculate();
+};
+</script>
+
+</body>
+</html>
